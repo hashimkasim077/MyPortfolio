@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom + Glassmorphism</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      font-family: sans-serif;
+      background-color: black;
+      overflow: auto;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .zoom-target {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.5s ease;
+      z-index: 1;
+    }
+
+    #left {
+      top: 2px;
+      left: 0.4%;
+      height: 99%;
+      width: 33.1%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #top-right {
+      top: .3%;
+      left: 34%;
+      height: 48%;
+      width: 65.5%;
+      flex-direction: column;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #bottom-right1 {
+      top: 49.1%;
+      left: 34%;
+      height: 50%;
+      width: 32.5%;
+      flex-direction: column;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #bottom-right2 {
+      top: 49.1%;
+      left: 67%;
+      height: 50%;
+      width: 32.5%;
+    }
+
+    .zoomed {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) scale(1);
+      width: 90% !important;
+      height: auto !important;
+      max-height: 90vh;
+      z-index: 10;
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.4);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #cancelBtn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 48px;
+      height: 48px;
+      font-size: 25px;
+      background: rgba(255, 255, 255, 0);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0);
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      padding-top: 1px;
+    }
+
+    #cancelBtn:hover {
+      background: rgba(0, 0, 0, 0);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    .btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 8px 16px;
+      background-color: rgba(33, 150, 243, 0.8);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 5;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: rgba(25, 118, 210, 0.9);
+    }
+
+    .blob-outer-container {
+      position: fixed;
+      height: 100%;
+      width: 100%;
+      z-index: 0;
+      inset: 0;
+      margin: auto;
+      filter: blur(100px);
+      opacity: 0.6;
+    }
+
+    .blob-inner-container {
+      border-radius: 99999px;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 100vw;
+      height: 100vh;
+      min-width: 800px;
+      min-height: 800px;
+      overflow: hidden;
+      background-color: #fff;
+      transform: scale(0.8);
+    }
+
+    .blob {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      margin: auto;
+      background: conic-gradient(from 0deg, #040404, #0443F2, #53CBFB, #CFCFCF, #0443F2, #53CBFB);
+      animation: spinBlob 8s linear infinite;
+    }
+
+    @keyframes spinBlob {
+      0% {
+        transform: rotate(0deg) scale(2);
+      }
+      100% {
+        transform: rotate(1turn) scale(2);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        position: absolute;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+      }
+
+      #left {
+        top: 0.6%;
+        height: 49.5%;
+        width: 97%;
+        left: 1%;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      #top-right {
+        top: 50.9%;
+        left: 50%;
+        width: 48%;
+        height: 38%;
+      }
+
+      #bottom-right1 {
+        top: 50.9%;
+        left: 1%;
+        width: 48%;
+        height: 38%;
+      }
+
+      #bottom-right2 {
+        height: 9.8%;
+        width: 97%;
+        top: 89.7%;
+        left: 1%;
+      }
+
+      .zoomed {
+        width: 90% !important;
+        height: auto !important;
+        max-height: 90vh;
+        transform: translate(-50%, -50%) scale(1);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      #paragraph {
+        font-size: 14px;
+      }
+    }
+
+    .slider-container {
+      position: relative;
+      width: 340px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 0.3s ease-out;
+    }
+
+    .slide {
+      min-width: 320px;
+      height: 200px;
+      background-color: #333;
+      margin: 0 10px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      line-height: 200px;
+      font-size: 24px;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .nav-button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .nav-button.left {
+      left: 0;
+    }
+
+    .nav-button.right {
+      right: 0;
+    }
+
+    .dots {
+      margin-top: 20px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #555;
+      transition: background-color 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background-color: #ffffff;
+      transform: scale(1.5);
+    }
+
+    .contact-section.glass {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    }
+
+    .contact-section h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .contact-section p {
+      text-align: center;
+      color: #ccc;
+      margin-bottom: 20px;
+    }
+
+    .contact-info p {
+      margin: 8px 0;
+      font-size: 0.95rem;
+    }
+
+    .contact-info a {
+      color: #9ecbff;
+      text-decoration: none;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: fifty;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder {
+      color: #aaa;
+    }
+
+    .contact-form button {
+      padding: 12px;
+      background: #2e2e8e;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .contact-form button:hover {
+      background: #4040b0;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-icons a {
+      color: #ccc;
+      font-size: 1.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      color: #fff;
+    }
+
+    h1 {
+      margin-bottom: 40px;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      height: 79%;
+      width: 89%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .skill-box {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .skill-box:hover {
+      transform: scale(1.1) translateY(-10px);
+      box-shadow:
+        rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset,
+        rgba(0, 0, 0, 0.3) 0px 18px 36px -18px inset,
+        0 0 20px rgba(0, 174, 255, 0.7),
+        0 0 40px rgba(0, 174, 255, 0.5),
+        0 0 60px rgba(0, 174, 255, 0.3);
+    }
+
+    .skill-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(0, 174, 255, 0.2),
+        transparent
+      );
+      transition: 0.5s;
+      pointer-events: none;
+    }
+
+    .skill-box:hover::before {
+      left: 100%;
+    }
+
+    .skill-box i {
+      font-size: 30px;
+      z-index: 1;
+    }
+
+    .skill-box::after {
+      content: attr(data-label);
+      margin-top: 6px;
+      font-size: 13px;
+      color: #333;
+      display: block;
+      text-align: center;
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h2 {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      margin: 0 0 15px 0;
+      font-size: clamp(20px, 5vw, 24px);
+      transition: all 0.3s ease;
+    }
+
+    h2:hover {
+      color: #00aeff;
+      text-shadow: 0 0 10px rgba(0, 174, 255, 0.9),
+                  0 0 20px rgba(0, 174, 255, 0.7),
+                  0 0 30px rgba(0, 174, 255, 0.5);
+    }
+
+    .glass-container {
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+      word-wrap: break-word;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #paragraph {
+      font-size: 16px;
+      line-height: 1.6;
+      color: white;
+      width: 100%;
+    }
+
+    p {
+      width: 100%;
+      line-height: 1.6;
+      font-size: clamp(14px, 4vw, 16px);
+      margin: 0;
+    }
+
+    p span.line {
+      display: block;
+      color: #00aeff;
+      transition: all 0.3s ease;
+      cursor: default;
+      width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    p span.line:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.9),
+                  0 0 20px rgba(255, 255, 255, 0.7),
+                  0 0 30px rgba(255, 255, 255, 0.5);
+    }
+
+    .zoomed {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) scale(1);
+      width: 90% !important;
+      height: 80% !important;
+      max-height: 90vh;
+      z-index: 10;
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.4);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        position: absolute;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+      }
+
+      #left {
+        top: 0.6%;
+        height: 49.5%;
+        width: 97%;
+        left: 1%;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .zoomed {
+        width: 90% !important;
+        height: 70% !important;
+        max-height: 90vh;
+        transform: translate(-50%, -50%) scale(1);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      #paragraph {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob-outer-container">
+    <div class="blob-inner-container">
+      <div class="blob"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <button class="btn" onclick="resetZoom()">Reset Zoom</button>
+
+    <div id="left" class="zoom-target" onclick="toggleZoom(this)">
+      <div class="glass-container">
+        <h2>HI I'm Hashim Kasim</h2>
+        <p id="paragraph">
+          I'm a versatile Full-Stack Developer with experience building web applications from front to back. I enjoy working with both the user interface and the server-side logic, using technologies like JavaScript (React), Python (Django), and databases like PostgreSQL. I focus on writing clean, efficient code and building products that are fast, reliable, and easy to use. Whether it’s developing new features, fixing bugs, or optimizing performance, I’m always looking to improve and learn something new
+        </p>
+      </div>
+    </div>
+
+    <div id="top-right" class="zoom-target" onclick="toggleZoom(this)">
+      <h2>My Projects</h2>
+      <div class="slider-container">
+        <button class="nav-button left" onclick="moveSlide(-1)"></button>
+        <div class="slider-track" id="sliderTrack">
+          <div class="slide">Project 1</div>
+          <div class="slide">Project 2</div>
+          <div class="slide">Project 3</div>
+          <div class="slide">Project 4</div>
+          <div class="slide">Project 5</div>
+          <div class="slide">Project 6</div>
+          <div class="slide">Project 7</div>
+          <div class="slide">Project 8</div>
+          <div class="slide">Project 9</div>
+          <div class="slide">Project 10</div>
+        </div>
+        <button class="nav-button right" onclick="moveSlide(1)"></button>
+      </div>
+      <div class="dots" id="dotsContainer"></div>
+    </div>
+
+    <div id="bottom-right1" class="zoom-target" onclick="toggleZoom(this)">
+      <h2>My Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-box" data-label="HTML5"><i class="devicon-html5-plain colored"></i></div>
+        <div class="skill-box" data-label="CSS3"><i class="devicon-css3-plain colored"></i></div>
+        <div class="skill-box" data-label="JavaScript"><i class="devicon-javascript-plain colored"></i></div>
+        <div class="skill-box" data-label="React"><i class="devicon-react-original colored"></i></div>
+        <div class="skill-box" data-label="Bootstrap"><i class="devicon-bootstrap-plain colored"></i></div>
+        <div class="skill-box" data-label="Python"><i class="devicon-python-plain colored"></i></div>
+        <div class="skill-box" data-label="Django"><i class="devicon-django-plain colored"></i></div>
+        <div class="skill-box" data-label="PostgreSQL"><i class="devicon-postgresql-plain colored"></i></div>
+        <div class="skill-box" data-label="Git"><i class="devicon-git-plain colored"></i></div>
+        <div class="skill-box" data-label="VS Code"><i class="devicon-vscode-plain colored"></i></div>
+        <div class="skill-box" data-label="Docker"><i class="devicon-docker-plain colored"></i></div>
+        <div class="skill-box" data-label="GitHub"><i class="devicon-github-original"></i></div>
+      </div>
+    </div>
+
+    <div id="bottom-right2" class="zoom-target" onclick="toggleZoom(this)">
+      <h2>Contact Me</h2>
+      <p>If you'd like to work together or just want to say hello, feel free to reach out!</p>
+      <div class="contact-info">
+        <p><strong>Email:</strong> <a href="mailto:you@example.com">you@example.com</a></p>
+        <p><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/yourprofile" target="_blank">linkedin.com/in/yourprofile</a></p>
+        <p><strong>GitHub:</strong> <a href="https://github.com/yourusername" target="_blank">github.com/yourusername</a></p>
+      </div>
+      <form action="https://formspree.io/f/yourformid" method="POST" class="contact-form">
+        <input type="text" name="name" placeholder="Your Name" required />
+        <input type="email" name="email" placeholder="Your Email" required />
+        <textarea name="message" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+      <div class="social-icons">
+        <a href="https://github.com/yourusername" target="_blank"><i class="fab fa-github"></i></a>
+        <a href="https://linkedin.com/in/yourusername" target="_blank"><i class="fab fa-linkedin"></i></a>
+        <a href="https://instagram.com/yourusername" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="mailto:your@email.com"><i class="fas fa-envelope"></i></a>
+        <a href="https://x.com/yourusername" target="_blank"><i class="fab fa-x-twitter"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentIndex = 0;
+    let autoDirection = 1;
+    const track = document.getElementById('sliderTrack');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const slideWidth = 340;
+    const totalSlides = 10;
+    const maxIndex = totalSlides - 1;
+    const sliderContainer = document.querySelector('.slider-container');
+
+    let isTransitioning = false;
+    let currentZoomed = null;
+    let isDragging = false;
+    let startX = 0;
+    let currentTranslate = 0;
+    const threshold = 30;
+
+    function toggleZoom(el) {
+      if (isTransitioning || currentZoomed) return;
+      isTransitioning = true;
+
+      document.querySelectorAll('.zoom-target').forEach(box => {
+        box.classList.remove('zoomed');
+        const btn = box.querySelector('#cancelBtn');
+        if (btn) btn.remove();
+      });
+
+      el.classList.add('zoomed');
+      currentZoomed = el;
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.id = 'cancelBtn';
+      cancelBtn.innerHTML = '✕';
+      cancelBtn.onclick = (e) => {
+        e.stopPropagation();
+        resetZoom();
+      };
+      el.appendChild(cancelBtn);
+
+      setTimeout(() => isTransitioning = false, 500);
+    }
+
+    function resetZoom() {
+      if (currentZoomed) {
+        currentZoomed.classList.remove('zoomed');
+        const btn = currentZoomed.querySelector('#cancelBtn');
+        if (btn) btn.remove();
+        currentZoomed = null;
+      }
+    }
+
+    function moveSlide(dir) {
+      currentIndex += dir;
+      if (currentIndex >= maxIndex) {
+        currentIndex = maxIndex;
+        autoDirection = -1;
+      } else if (currentIndex <= 0) {
+        currentIndex = 0;
+        autoDirection = 1;
+      }
+      updateSlider();
+    }
+
+    setInterval(() => {
+      if (currentZoomed) return;
+      moveSlide(autoDirection);
+    }, 5000);
+
+    function goToSlide(index) {
+      currentIndex = index;
+      updateSlider();
+    }
+
+    function updateSlider() {
+      currentTranslate = -currentIndex * slideWidth;
+      track.style.transform = `translateX(${currentTranslate}px)`;
+      updateDots();
+    }
+
+    function updateDots() {
+      document.querySelectorAll('.dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+    }
+
+    function initDots() {
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => {
+          goToSlide(i);
+        });
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    initDots();
+
+    sliderContainer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      startX = e.pageX;
+      currentTranslate = -currentIndex * slideWidth;
+      track.style.transition = 'none';
+    });
+
+    sliderContainer.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const diff = e.pageX - startX;
+      track.style.transform = `translateX(${currentTranslate + diff}px)`;
+    });
+
+    sliderContainer.addEventListener('mouseup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.style.transition = 'transform 0.3s ease-out';
+      const diff = e.pageX - startX;
+      if (diff > threshold) {
+        moveSlide(-1);
+      } else if (diff < -threshold) {
+        moveSlide(1);
+      } else {
+        updateSlider();
+      }
+    });
+
+    sliderContainer.addEventListener('mouseleave', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.style.transition = 'transform 0.3s ease-out';
+      updateSlider();
+    });
+
+    sliderContainer.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      startX = e.touches[0].pageX;
+      currentTranslate = -currentIndex * slideWidth;
+      track.style.transition = 'none';
+    });
+
+    sliderContainer.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const diff = e.touches[0].pageX - startX;
+      track.style.transform = `translateX(${currentTranslate + diff}px)`;
+    });
+
+    sliderContainer.addEventListener('touchend', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.style.transition = 'transform 0.3s ease-out';
+      const diff = e.changedTouches[0].pageX - startX;
+      if (diff > threshold) {
+        moveSlide(-1);
+      } else if (diff < -threshold) {
+        moveSlide(1);
+      } else {
+        updateSlider();
+      }
+    });
+
+    function wrapLines() {
+      const paragraph = document.getElementById('paragraph');
+      const text = paragraph.textContent;
+      paragraph.innerHTML = '';
+
+      const tempDiv = document.createElement('div');
+      tempDiv.style.width = getComputedStyle(paragraph).width;
+      tempDiv.style.position = 'absolute';
+      tempDiv.style.visibility = 'hidden';
+      tempDiv.style.whiteSpace = 'normal';
+      tempDiv.style.font = getComputedStyle(paragraph).font;
+      tempDiv.style.lineHeight = getComputedStyle(paragraph).lineHeight;
+      tempDiv.textContent = text;
+      document.body.appendChild(tempDiv);
+
+      const words = text.split(' ');
+      let currentLine = '';
+      let lines = [];
+      let testLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        testLine += (testLine ? ' ' : '') + words[i];
+        tempDiv.textContent = testLine;
+        const heightBefore = tempDiv.offsetHeight;
+        tempDiv.textContent = testLine + ' ' + (words[i + 1] || '');
+        const heightAfter = tempDiv.offsetHeight;
+
+        if (heightAfter > heightBefore || i === words.length - 1) {
+          lines.push(testLine);
+          testLine = '';
+        }
+      }
+
+      document.body.removeChild(tempDiv);
+
+      lines.forEach(line => {
+        const span = document.createElement('span');
+        span.className = 'line';
+        span.textContent = line;
+        paragraph.appendChild(span);
+      });
+    }
+
+    window.addEventListener('load', wrapLines);
+    window.addEventListener('resize', wrapLines);
+  </script>
+</body>
+</html>
